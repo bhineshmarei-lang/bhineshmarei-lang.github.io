@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://*.supabase.co; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; img-src 'self' data: https: blob:; connect-src 'self' https://*.supabase.co;">
+  <title>Continuum Maths Society</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-950 text-white antialiased min-h-screen relative overflow-x-hidden">
+  <!-- 3D Background Canvas -->
+  <div id="three-bg" class="fixed inset-0 -z-10 opacity-35 pointer-events-none"></div>
+
+  <!-- Navigation Header -->
+  <header class="max-w-6xl mx-auto flex flex-wrap justify-between items-center py-6 px-6 border-b border-slate-800/80 gap-4">
+    <div>
+      <h1 class="text-3xl font-extrabold tracking-tight text-cyan-400 neon-text">Continuum Maths Society</h1>
+      <p class="text-xs text-slate-400">Events, Registrations & Casual Logic Zone</p>
+    </div>
+    <div class="flex gap-3">
+      <button onclick="showView('home')" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-semibold transition">Home</button>
+      <button onclick="showView('auth')" class="px-4 py-2 rounded-lg bg-cyan-500 text-black hover:bg-cyan-400 text-sm font-bold transition shadow-lg shadow-cyan-500/20">Student / Admin Login</button>
+    </div>
+  </header>
+
+  <!-- MAIN HOME VIEW -->
+  <main id="view-home" class="max-w-6xl mx-auto p-6 space-y-14">
+    <!-- Ongoing Registrations -->
+    <section>
+      <h2 class="text-2xl font-bold mb-6 border-b border-cyan-500/40 pb-2">🔥 Ongoing Registrations</h2>
+      <div id="grid-ongoing" class="grid md:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- Upcoming Events -->
+    <section>
+      <h2 class="text-2xl font-bold mb-6 border-b border-cyan-500/40 pb-2">📅 Upcoming Events</h2>
+      <div id="grid-upcoming" class="grid md:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- Past Events Archive -->
+    <section>
+      <h2 class="text-2xl font-bold mb-6 border-b border-cyan-500/40 pb-2">🏛️ Past Events (This Year Archive)</h2>
+      <div id="grid-past" class="grid md:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- Casual Non-Math Games Zone -->
+    <section class="glass-card border border-purple-500/40 rounded-2xl p-6">
+      <div class="flex flex-wrap justify-between items-center mb-4 gap-2">
+        <div>
+          <h2 class="text-2xl font-bold text-purple-400">🎮 Casual Zone: 8-Tile Logic Puzzle</h2>
+          <p class="text-sm text-slate-300">No math formulas needed! Click a tile next to the empty space to arrange 1 to 8.</p>
+        </div>
+        <button onclick="resetPuzzle()" class="px-4 py-2 bg-purple-700 hover:bg-purple-600 rounded-lg text-sm font-semibold transition">Shuffle Puzzle</button>
+      </div>
+      <div id="puzzle-grid" class="grid grid-cols-3 gap-2 w-60 mx-auto my-4"></div>
+      <p id="puzzle-status" class="text-center text-sm text-emerald-400 font-semibold"></p>
+    </section>
+  </main>
+
+  <!-- AUTHENTICATION VIEW -->
+  <section id="view-auth" class="hidden max-w-md mx-auto p-6 my-12">
+    <div class="glass-card border border-slate-700 p-8 rounded-2xl">
+      <div class="flex gap-2 mb-6">
+        <button onclick="switchAuthTab('student')" id="tab-student" class="flex-1 py-2 rounded bg-cyan-500 text-black font-bold text-sm">Student</button>
+        <button onclick="switchAuthTab('forgot')" id="tab-forgot" class="flex-1 py-2 rounded bg-slate-800 text-sm">Reset Pwd</button>
+        <button onclick="switchAuthTab('admin')" id="tab-admin" class="flex-1 py-2 rounded bg-slate-800 text-sm">Admin OTP</button>
+      </div>
+
+      <!-- Student Sign Up / Login -->
+      <form id="form-student" onsubmit="handleStudentSignup(event)" class="space-y-4">
+        <h2 class="text-xl font-bold">Event Registration Access</h2>
+        <input type="text" id="stu-name" placeholder="Full Name" required class="w-full p-3 rounded bg-slate-800/90 border border-slate-700 focus:border-cyan-400 outline-none" />
+        <input type="email" id="stu-email" placeholder="Email Address" required class="w-full p-3 rounded bg-slate-800/90 border border-slate-700 focus:border-cyan-400 outline-none" />
+        <input type="password" id="stu-pass" placeholder="Strong Password (8+ chars, Aa1@)" required class="w-full p-3 rounded bg-slate-800/90 border border-slate-700 focus:border-cyan-400 outline-none" />
+        <button type="submit" class="w-full bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-3 rounded transition">Sign Up & Unlock Registration</button>
+      </form>
+
+      <!-- Forgot Password via Email OTP -->
+      <form id="form-forgot" onsubmit="handleForgotPassword(event)" class="hidden space-y-4">
+        <h2 class="text-xl font-bold">Recover Password via Email OTP</h2>
+        <input type="email" id="forgot-email" placeholder="Registered Email" required class="w-full p-3 rounded bg-slate-800/90 border border-slate-700 focus:border-cyan-400 outline-none" />
+        <button type="submit" class="w-full bg-cyan-500 hover:bg-cyan-400 text-black font-bold py-3 rounded transition">Send Email OTP</button>
+      </form>
+
+      <!-- Admin Personal OTP Login -->
+      <div id="form-admin" class="hidden space-y-4">
+        <h2 class="text-xl font-bold text-red-400">Owner Two-Factor OTP Login</h2>
+        <input type="text" id="admin-contact" placeholder="Registered Admin Email or +91 Phone" class="w-full p-3 rounded bg-slate-800/90 border border-slate-700 focus:border-red-400 outline-none" />
+        <button onclick="sendAdminOTP()" class="w-full bg-slate-700 hover:bg-slate-600 py-2 rounded text-sm font-semibold transition">Send Personal OTP</button>
+        <input type="text" id="admin-otp" placeholder="Enter 6-Digit OTP" class="w-full p-3 rounded bg-slate-800/90 border border-slate-700 focus:border-red-400 outline-none" />
+        <button onclick="verifyAdminOTP()" class="w-full bg-red-600 hover:bg-red-500 font-bold py-3 rounded transition">Verify & Enter Admin Studio</button>
+      </div>
+
+      <p id="auth-status" class="mt-4 text-sm text-yellow-400"></p>
+    </div>
+  </section>
+
+  <!-- OWNER ADMIN DASHBOARD VIEW -->
+  <section id="view-admin" class="hidden max-w-4xl mx-auto p-6 my-8 space-y-8">
+    <div class="flex justify-between items-center">
+      <h2 class="text-3xl font-bold text-cyan-400">Continuum Owner Control Panel</h2>
+      <button onclick="showView('home')" class="text-sm text-slate-400 hover:text-white">Exit Studio →</button>
+    </div>
+
+    <!-- Publish New Event (Append-Only) -->
+    <form onsubmit="publishEvent(event)" class="glass-card p-6 rounded-xl border border-slate-700 space-y-4">
+      <h3 class="text-xl font-bold">Publish New Event & Upload Photo</h3>
+      <input type="text" id="ev-title" placeholder="Event Name" required class="w-full p-3 bg-slate-800 rounded" />
+      <textarea id="ev-desc" placeholder="Short Event Description" class="w-full p-3 bg-slate-800 rounded"></textarea>
+      <select id="ev-cat" class="w-full p-3 bg-slate-800 rounded">
+        <option value="ongoing">Ongoing Registration</option>
+        <option value="upcoming">Upcoming Event</option>
+        <option value="past">Past Events Archive</option>
+      </select>
+      <input type="date" id="ev-date" required class="w-full p-3 bg-slate-800 rounded" />
+      <input type="file" id="ev-photo" accept="image/*" class="w-full p-2 bg-slate-800 rounded" />
+      <button type="submit" class="bg-cyan-500 text-black font-bold px-6 py-3 rounded">Upload & Publish</button>
+    </form>
+
+    <!-- Customize 3D Theme -->
+    <div class="glass-card p-6 rounded-xl border border-slate-700 space-y-4">
+      <h3 class="text-xl font-bold">Customize 3D Theme (Owner Only)</h3>
+      <div class="flex flex-wrap gap-4 items-center">
+        <label>3D Color:</label>
+        <input type="color" id="theme-color" value="#00f2fe" class="h-10 w-16 bg-transparent" />
+        <select id="theme-shape" class="p-2 bg-slate-800 rounded">
+          <option value="torusKnot">Torus Knot (3D)</option>
+          <option value="icosahedron">Icosahedron Polyhedron (3D)</option>
+        </select>
+        <button onclick="update3DTheme()" class="bg-purple-600 hover:bg-purple-500 font-bold px-6 py-2 rounded">Apply 3D Theme</button>
+      </div>
+    </div>
+    <p id="admin-status" class="text-emerald-400 font-semibold"></p>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
