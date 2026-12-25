@@ -1,11 +1,11 @@
 // 1. SUPABASE CONFIGURATION (Paste your Publishable Key below)
-const SUPABASE_URL = 'https://xhnowgihmljpibjvaqkx.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_E8IGERJ2Tmh0dDjfASJTzg_t8CbF5uF';
+const SUPABASE_URL = 'https://supabase.co';
+const SUPABASE_ANON_KEY = 'PASTE_YOUR_PUBLISHABLE_KEY_HERE';
 
 const isConfigured = SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY.length > 20;
 const supabaseClient = isConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-// 2. 3D WIREFRAME ENGINE
+// 2. 3D WIREFRAME ENGINE (Responsive for Mobile & Desktop)
 const container = document.getElementById('three-bg');
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
@@ -16,7 +16,7 @@ container.appendChild(renderer.domElement);
 let material = new THREE.MeshBasicMaterial({ color: '#00f2fe', wireframe: true });
 let mesh = new THREE.Mesh(new THREE.TorusKnotGeometry(8, 2.5, 100, 16), material);
 scene.add(mesh);
-camera.position.z = 25;
+camera.position.z = window.innerWidth < 640 ? 38 : 25;
 
 function animate3D() {
   requestAnimationFrame(animate3D);
@@ -29,6 +29,7 @@ animate3D();
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
+  camera.position.z = window.innerWidth < 640 ? 38 : 25;
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
@@ -51,7 +52,7 @@ window.addEventListener('keydown', (e) => { if (e.ctrlKey && e.shiftKey && e.key
 
 // 4. LOAD EVENTS & GOOGLE FORM BUTTONS
 const fallbackEvents = [
-  { title: 'Annual Math Olympiad 2026', description: 'Open to all departments. Click below to fill out the Google Form.', category: 'ongoing', event_date: '2026-12-30', form_link: 'https://forms.google.com' },
+  { title: 'Annual Math Olympiad 2026', description: 'Open to all departments. Click below to fill out the Google Form.', category: 'ongoing', event_date: '2026-12-30', form_link: 'https://google.com' },
   { title: 'Topology & AI Symposium', description: 'Guest lecture on geometric deep learning.', category: 'upcoming', event_date: '2027-01-15' },
   { title: 'Pi-Day Exposition 2026', description: 'Archive of our flagship annual exhibition.', category: 'past', event_date: '2026-03-14' }
 ];
@@ -71,7 +72,7 @@ async function loadEventsAndTheme() {
       <div class="glass-card border border-slate-700 rounded-xl p-4 flex flex-col justify-between">
         <div>
           ${ev.image_url ? `<img src="${ev.image_url}" alt="${ev.title}" class="w-full h-44 object-cover rounded-lg mb-3" />` : ''}
-          <h3 class="text-xl font-semibold text-cyan-300">${ev.title}</h3>
+          <h3 class="text-lg sm:text-xl font-semibold text-cyan-300">${ev.title}</h3>
           <p class="text-xs text-slate-400 mb-2">${ev.event_date}</p>
           <p class="text-sm text-slate-300 mb-4">${ev.description || ''}</p>
         </div>
@@ -125,7 +126,7 @@ async function handleUploadEvent(e) {
     event_date: document.getElementById('ev-date').value,
     image_url
   }]);
-  document.getElementById('admin-msg').textContent = error ? error.message : 'Event & Google Form link published!';
+  document.getElementById('admin-msg').textContent = error ? error.message : '✅ Event & Google Form link published!';
   e.target.reset();
   loadEventsAndTheme();
 }
@@ -136,15 +137,15 @@ async function handleUpdate3DTheme() {
   const { error } = await supabaseClient.from('site_config').update({ theme_color, '3d_shape': shape }).eq('id', 1);
   if (!error) {
     update3DScene(theme_color, shape);
-    document.getElementById('admin-msg').textContent = '3D Theme updated!';
+    document.getElementById('admin-msg').textContent = '✅ 3D Theme updated!';
   }
 }
 
 // 7. 8-TILE CASUAL PUZZLE
-let tiles = [1, 2, 3, 4, 5, 6, 7, 0, 8];
+let tiles =;
 function renderPuzzle() {
   const grid = document.getElementById('puzzle-grid');
-  grid.innerHTML = tiles.map((t, i) => `<button onclick="moveTile(${i})" class="h-16 text-xl font-bold rounded-xl transition ${t === 0 ? 'bg-slate-800/40' : 'bg-purple-600 hover:bg-purple-500'}">${t || ''}</button>`).join('');
+  grid.innerHTML = tiles.map((t, i) => `<button onclick="moveTile(${i})" class="h-16 text-xl font-bold rounded-xl transition ${t === 0 ? 'bg-slate-800/40' : 'bg-purple-600 active:bg-purple-700 hover:bg-purple-500'}">${t || ''}</button>`).join('');
   document.getElementById('puzzle-status').textContent = tiles.join(',') === '1,2,3,4,5,6,7,8,0' ? '🎉 Solved!' : '';
 }
 function moveTile(i) {
