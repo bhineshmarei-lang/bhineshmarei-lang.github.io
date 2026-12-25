@@ -1,6 +1,6 @@
 // 1. SUPABASE CONFIGURATION (Paste your Publishable Key below)
-const SUPABASE_URL = 'https://supabase.co';
-const SUPABASE_ANON_KEY = 'PASTE_YOUR_PUBLISHABLE_KEY_HERE';
+const SUPABASE_URL = 'https://xhnowgihmljpibjvaqkx.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_E8IGERJ2Tmh0dDjfASJTzg_t8CbF5uF';
 
 const isConfigured = SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY.length > 20;
 const supabaseClient = isConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
