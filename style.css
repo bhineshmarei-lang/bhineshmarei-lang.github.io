@@ -2,8 +2,12 @@ html {
   scroll-behavior: smooth;
 }
 
+button, a {
+  touch-action: manipulation;
+}
+
 .glass-card {
-  background: rgba(15, 23, 42, 0.82);
+  background: rgba(15, 23, 42, 0.85);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
